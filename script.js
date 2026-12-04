@@ -1541,5 +1541,3 @@ document.addEventListener('DOMContentLoaded', () => {
 });
   );
 });
-
-seletorIdioma.addEventListener('change', atualizarInterfaceIdioma);
