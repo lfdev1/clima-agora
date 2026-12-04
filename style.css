@@ -22,7 +22,7 @@ body {
   border-radius: 16px;
   padding: 28px;
   width: 100%;
-  max-width: 420px;
+  max-width: 440px;
   text-align: center;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
 }
@@ -44,7 +44,7 @@ h1 {
   padding: 6px 10px;
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.3);
-  background: rgba(0, 0, 0, 0.25);
+  background: rgba(0, 0, 0, 0.3);
   color: #fff;
   font-size: 0.85rem;
   cursor: pointer;
@@ -93,7 +93,7 @@ h1 {
   margin-bottom: 14px;
   border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.12);
   color: #fff;
   font-size: 0.9rem;
   cursor: pointer;
@@ -101,7 +101,7 @@ h1 {
 }
 
 .btn-gps:hover {
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.25);
 }
 
 .mensagem {
@@ -138,10 +138,11 @@ h1 {
   gap: 8px;
   border-top: 1px solid rgba(255, 255, 255, 0.2);
   padding-top: 14px;
+  margin-bottom: 16px;
 }
 
 .detalhe-item {
-  background: rgba(0, 0, 0, 0.15);
+  background: rgba(0, 0, 0, 0.18);
   padding: 10px 6px;
   border-radius: 8px;
   display: flex;
@@ -151,9 +152,18 @@ h1 {
 }
 
 .detalhe-item span {
-  opacity: 0.8;
+  opacity: 0.85;
 }
 
 .detalhe-item strong {
   font-size: 1rem;
+}
+
+.mapa {
+  height: 200px;
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  z-index: 1;
 }
