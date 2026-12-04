@@ -4,7 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Clima Agora</title>
-  <link rel="stylesheet" href="style.css">
+  <!-- CSS do Mapa Interativo (Leaflet) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <main class="card">
@@ -49,9 +51,14 @@
           <strong><span id="vento-valor">--</span> km/h</strong>
         </div>
       </div>
+
+      <!-- Container do Mapa -->
+      <div id="mapa" class="mapa"></div>
     </section>
   </main>
 
-  <script src="script.js"></script>
+  <!-- JS do Mapa Interativo (Leaflet) -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="script.js?v=2"></script>
 </body>
 </html>
