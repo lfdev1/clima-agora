@@ -197,7 +197,7 @@
     </header>
     
     <form id="form-busca" class="busca">
-      <input type="text" id="input-cidade" placeholder="Digite rua, bairro ou cidade..." required>
+      <input type="text" id="input-cidade" placeholder="Digite CEP, rua, bairro ou cidade..." required>
       <button type="submit" id="btn-buscar">Buscar</button>
     </form>
 
@@ -258,14 +258,16 @@
       'pt-BR': {
         apiLang: 'pt-BR',
         titulo: 'Clima Agora',
-        placeholder: 'Digite rua, bairro ou cidade...',
+        placeholder: 'Digite CEP, rua, bairro ou cidade...',
         buscar: 'Buscar',
         gps: '📍 Usar minha localização',
         sensacao: 'Sensação',
         umidade: 'Umidade',
         vento: 'Vento',
         buscando: 'Buscando endereço e clima...',
+        buscandoCep: 'Consultando CEP...',
         localizando: 'Obtendo sua localização...',
+        cepInvalido: 'CEP não encontrado. Verifique os 8 números e tente novamente.',
         naoEncontrada: 'Local não encontrado. Tente incluir a cidade junto (ex: "Alcântara, São Gonçalo").',
         erroRede: 'Erro ao buscar dados. Verifique sua internet.',
         erroGpsSemSuporte: 'Seu navegador não suporta geolocalização.',
@@ -294,14 +296,16 @@
       'pt-PT': {
         apiLang: 'pt-PT',
         titulo: 'Meteorologia Agora',
-        placeholder: 'Introduza rua, freguesia ou cidade...',
+        placeholder: 'Introduza código postal, rua ou cidade...',
         buscar: 'Pesquisar',
         gps: '📍 Usar a minha localização',
         sensacao: 'Sensação',
         umidade: 'Humidade',
         vento: 'Vento',
         buscando: 'A pesquisar morada e clima...',
+        buscandoCep: 'A consultar código postal...',
         localizando: 'A obter localização...',
+        cepInvalido: 'Código postal não encontrado. Verifique os números e tente novamente.',
         naoEncontrada: 'Local não encontrado. Tente incluir a cidade (ex: "Chiado, Lisboa").',
         erroRede: 'Erro ao obter dados. Verifique a sua ligação.',
         erroGpsSemSuporte: 'O seu navegador não suporta geolocalização.',
@@ -330,14 +334,16 @@
       'en-US': {
         apiLang: 'en-US',
         titulo: 'Weather Now',
-        placeholder: 'Enter street, neighborhood or city...',
+        placeholder: 'Enter ZIP/CEP, street, or city...',
         buscar: 'Search',
         gps: '📍 Use my location',
         sensacao: 'Feels like',
         umidade: 'Humidity',
         vento: 'Wind',
         buscando: 'Searching address and weather...',
+        buscandoCep: 'Looking up postal code...',
         localizando: 'Getting location...',
+        cepInvalido: 'Postal code not found. Please check and try again.',
         naoEncontrada: 'Location not found. Try adding the city name.',
         erroRede: 'Error fetching data. Check your internet.',
         erroGpsSemSuporte: 'Your browser does not support geolocation.',
@@ -366,14 +372,16 @@
       'en-GB': {
         apiLang: 'en-GB',
         titulo: 'Weather Now',
-        placeholder: 'Enter street, district or city...',
+        placeholder: 'Enter postcode, street, or city...',
         buscar: 'Search',
         gps: '📍 Use my location',
         sensacao: 'Feels like',
         umidade: 'Humidity',
         vento: 'Wind',
         buscando: 'Searching address and weather...',
+        buscandoCep: 'Looking up postcode...',
         localizando: 'Getting location...',
+        cepInvalido: 'Postcode not found. Please check and try again.',
         naoEncontrada: 'Location not found. Try adding the town or city.',
         erroRede: 'Error fetching data. Check your connection.',
         erroGpsSemSuporte: 'Your browser does not support geolocation.',
@@ -402,14 +410,16 @@
       'de': {
         apiLang: 'de-DE',
         titulo: 'Wetter Jetzt',
-        placeholder: 'Straße, Stadtteil oder Stadt eingeben...',
+        placeholder: 'PLZ, Straße, Stadtteil oder Stadt...',
         buscar: 'Suchen',
         gps: '📍 Meinen Standort verwenden',
         sensacao: 'Gefühlt',
         umidade: 'Luftfeuchte',
         vento: 'Wind',
         buscando: 'Adresse und Wetter werden gesucht...',
+        buscandoCep: 'Postleitzahl wird gesucht...',
         localizando: 'Standort wird ermittelt...',
+        cepInvalido: 'Postleitzahl nicht gefunden. Bitte prüfen.',
         naoEncontrada: 'Ort nicht gefunden. Bitte Stadt hinzufügen.',
         erroRede: 'Fehler beim Abrufen der Daten.',
         erroGpsSemSuporte: 'Ihr Browser unterstützt keine Standortbestimmung.',
@@ -441,6 +451,18 @@
 
     function idiomaAtual() {
       return traducoes[seletorIdioma.value] || traducoes['pt-BR'];
+    }
+
+    function extrairCepBrasileiro(texto) {
+      const limpo = texto.trim();
+      if (/^\d{5}-?\d{3}$/.test(limpo)) {
+        return limpo.replace('-', '');
+      }
+      return null;
+    }
+
+    function formatarCepComHifen(cep8) {
+      return `${cep8.slice(0, 5)}-${cep8.slice(5)}`;
     }
 
     function formatarEndereco(address, fallbackName = '') {
@@ -554,7 +576,94 @@
       }
     }
 
+    async function buscarPorCepBrasileiro(cep8) {
+      const t = idiomaAtual();
+      mensagem.textContent = t.buscandoCep;
+
+      try {
+        const cepRes = await fetch(`https://brasilapi.com.br/api/cep/v2/${cep8}`);
+        if (!cepRes.ok) {
+          resultado.classList.add('oculto');
+          mensagem.textContent = t.cepInvalido;
+          return;
+        }
+
+        const dadosCep = await cepRes.json();
+        const cepFormatado = formatarCepComHifen(cep8);
+
+        const titulo = dadosCep.street
+          ? `${dadosCep.street}${dadosCep.neighborhood ? ` - ${dadosCep.neighborhood}` : ''}`
+          : `${dadosCep.neighborhood || dadosCep.city} - ${dadosCep.state}`;
+
+        const subtitulo = `CEP ${cepFormatado} • ${dadosCep.city}, ${dadosCep.state} • Brasil`;
+        const infoLocal = { titulo, subtitulo };
+
+        // 1. Se a BrasilAPI já devolver coordenadas exatas, usa direto
+        if (
+          dadosCep.location &&
+          dadosCep.location.coordinates &&
+          dadosCep.location.coordinates.latitude &&
+          dadosCep.location.coordinates.longitude
+        ) {
+          const lat = parseFloat(dadosCep.location.coordinates.latitude);
+          const lon = parseFloat(dadosCep.location.coordinates.longitude);
+          estadoAtual = { tipo: 'busca', valor: cep8 };
+          await buscarClimaPorCoordenadas(lat, lon, infoLocal, 0.004);
+          return;
+        }
+
+        // 2. Fallback: geocodifica o endereço completo retornado pelo CEP no Nominatim
+        const enderecoBusca = [dadosCep.street, dadosCep.neighborhood, dadosCep.city, dadosCep.state, 'Brasil']
+          .filter(Boolean)
+          .join(', ');
+
+        const geoUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(enderecoBusca)}&format=json&limit=1&accept-language=${t.apiLang}`;
+        const geoRes = await fetch(geoUrl);
+        const geoData = await geoRes.json();
+
+        if (!geoData || geoData.length === 0) {
+          // Tenta apenas cidade + estado se a rua ainda não estiver mapeada no OSM
+          const cityUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(`${dadosCep.city}, ${dadosCep.state}, Brasil`)}&format=json&limit=1`;
+          const cityRes = await fetch(cityUrl);
+          const cityData = await cityRes.json();
+
+          if (!cityData || cityData.length === 0) {
+            resultado.classList.add('oculto');
+            mensagem.textContent = t.naoEncontrada;
+            return;
+          }
+
+          estadoAtual = { tipo: 'busca', valor: cep8 };
+          await buscarClimaPorCoordenadas(
+            parseFloat(cityData[0].lat),
+            parseFloat(cityData[0].lon),
+            infoLocal,
+            0.02
+          );
+          return;
+        }
+
+        estadoAtual = { tipo: 'busca', valor: cep8 };
+        await buscarClimaPorCoordenadas(
+          parseFloat(geoData[0].lat),
+          parseFloat(geoData[0].lon),
+          infoLocal,
+          dadosCep.street ? 0.004 : 0.012
+        );
+      } catch (erro) {
+        resultado.classList.add('oculto');
+        mensagem.textContent = t.erroRede;
+        console.error(erro);
+      }
+    }
+
     async function buscarClimaPorEndereco(consulta) {
+      const cep8 = extrairCepBrasileiro(consulta);
+      if (cep8) {
+        await buscarPorCepBrasileiro(cep8);
+        return;
+      }
+
       const t = idiomaAtual();
       mensagem.textContent = t.buscando;
 
