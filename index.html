@@ -29,7 +29,7 @@
       border-radius: 16px;
       padding: 28px;
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       text-align: center;
       box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
     }
@@ -75,7 +75,7 @@
       border: none;
       border-radius: 8px;
       outline: none;
-      font-size: 1rem;
+      font-size: 0.98rem;
       min-width: 0;
     }
 
@@ -123,14 +123,21 @@
     }
 
     .resultado h2 {
-      font-size: 1.35rem;
-      margin-bottom: 6px;
+      font-size: 1.25rem;
+      line-height: 1.35;
+      margin-bottom: 4px;
+    }
+
+    .sublocal {
+      font-size: 0.85rem;
+      opacity: 0.82;
+      margin-bottom: 8px;
     }
 
     .temperatura {
       font-size: 3.5rem;
       font-weight: bold;
-      margin: 8px 0;
+      margin: 6px 0;
     }
 
     .condicao {
@@ -168,7 +175,7 @@
 
     .mapa {
       display: block;
-      height: 220px;
+      height: 230px;
       width: 100%;
       border: none;
       border-radius: 12px;
@@ -190,7 +197,7 @@
     </header>
     
     <form id="form-busca" class="busca">
-      <input type="text" id="input-cidade" placeholder="Digite o nome da cidade..." required>
+      <input type="text" id="input-cidade" placeholder="Digite rua, bairro ou cidade..." required>
       <button type="submit" id="btn-buscar">Buscar</button>
     </form>
 
@@ -200,6 +207,7 @@
 
     <section id="resultado" class="resultado oculto">
       <h2 id="nome-cidade">--</h2>
+      <p id="sublocal" class="sublocal"></p>
       <div class="temperatura">
         <span id="temp-valor">--</span>°C
       </div>
@@ -235,6 +243,7 @@
     const tituloAppEl = document.getElementById('titulo-app');
     const btnBuscarEl = document.getElementById('btn-buscar');
     const nomeCidadeEl = document.getElementById('nome-cidade');
+    const sublocalEl = document.getElementById('sublocal');
     const tempValorEl = document.getElementById('temp-valor');
     const condicaoEl = document.getElementById('condicao');
     const sensacaoValorEl = document.getElementById('sensacao-valor');
@@ -247,17 +256,17 @@
 
     const traducoes = {
       'pt-BR': {
-        apiLang: 'pt',
+        apiLang: 'pt-BR',
         titulo: 'Clima Agora',
-        placeholder: 'Digite o nome da cidade...',
+        placeholder: 'Digite rua, bairro ou cidade...',
         buscar: 'Buscar',
         gps: '📍 Usar minha localização',
         sensacao: 'Sensação',
         umidade: 'Umidade',
         vento: 'Vento',
-        buscando: 'Buscando...',
-        localizando: 'Obtendo localização...',
-        naoEncontrada: 'Cidade não encontrada. Tente novamente.',
+        buscando: 'Buscando endereço e clima...',
+        localizando: 'Obtendo sua localização...',
+        naoEncontrada: 'Local não encontrado. Tente incluir a cidade junto (ex: "Alcântara, São Gonçalo").',
         erroRede: 'Erro ao buscar dados. Verifique sua internet.',
         erroGpsSemSuporte: 'Seu navegador não suporta geolocalização.',
         erroGpsPermissao: 'Permissão de localização negada ou indisponível.',
@@ -283,17 +292,17 @@
         }
       },
       'pt-PT': {
-        apiLang: 'pt',
+        apiLang: 'pt-PT',
         titulo: 'Meteorologia Agora',
-        placeholder: 'Introduza o nome da cidade...',
+        placeholder: 'Introduza rua, freguesia ou cidade...',
         buscar: 'Pesquisar',
         gps: '📍 Usar a minha localização',
         sensacao: 'Sensação',
         umidade: 'Humidade',
         vento: 'Vento',
-        buscando: 'A pesquisar...',
+        buscando: 'A pesquisar morada e clima...',
         localizando: 'A obter localização...',
-        naoEncontrada: 'Cidade não encontrada. Tente novamente.',
+        naoEncontrada: 'Local não encontrado. Tente incluir a cidade (ex: "Chiado, Lisboa").',
         erroRede: 'Erro ao obter dados. Verifique a sua ligação.',
         erroGpsSemSuporte: 'O seu navegador não suporta geolocalização.',
         erroGpsPermissao: 'Permissão de localização recusada ou indisponível.',
@@ -319,17 +328,17 @@
         }
       },
       'en-US': {
-        apiLang: 'en',
+        apiLang: 'en-US',
         titulo: 'Weather Now',
-        placeholder: 'Enter city name...',
+        placeholder: 'Enter street, neighborhood or city...',
         buscar: 'Search',
         gps: '📍 Use my location',
         sensacao: 'Feels like',
         umidade: 'Humidity',
         vento: 'Wind',
-        buscando: 'Searching...',
+        buscando: 'Searching address and weather...',
         localizando: 'Getting location...',
-        naoEncontrada: 'City not found. Please try again.',
+        naoEncontrada: 'Location not found. Try adding the city name.',
         erroRede: 'Error fetching data. Check your internet.',
         erroGpsSemSuporte: 'Your browser does not support geolocation.',
         erroGpsPermissao: 'Location permission denied or unavailable.',
@@ -355,17 +364,17 @@
         }
       },
       'en-GB': {
-        apiLang: 'en',
+        apiLang: 'en-GB',
         titulo: 'Weather Now',
-        placeholder: 'Enter town or city...',
+        placeholder: 'Enter street, district or city...',
         buscar: 'Search',
         gps: '📍 Use my location',
         sensacao: 'Feels like',
         umidade: 'Humidity',
         vento: 'Wind',
-        buscando: 'Searching...',
+        buscando: 'Searching address and weather...',
         localizando: 'Getting location...',
-        naoEncontrada: 'Location not found. Please try again.',
+        naoEncontrada: 'Location not found. Try adding the town or city.',
         erroRede: 'Error fetching data. Check your connection.',
         erroGpsSemSuporte: 'Your browser does not support geolocation.',
         erroGpsPermissao: 'Location permission denied or unavailable.',
@@ -391,17 +400,17 @@
         }
       },
       'de': {
-        apiLang: 'de',
+        apiLang: 'de-DE',
         titulo: 'Wetter Jetzt',
-        placeholder: 'Stadtname eingeben...',
+        placeholder: 'Straße, Stadtteil oder Stadt eingeben...',
         buscar: 'Suchen',
         gps: '📍 Meinen Standort verwenden',
         sensacao: 'Gefühlt',
         umidade: 'Luftfeuchte',
         vento: 'Wind',
-        buscando: 'Suche läuft...',
+        buscando: 'Adresse und Wetter werden gesucht...',
         localizando: 'Standort wird ermittelt...',
-        naoEncontrada: 'Stadt nicht gefunden. Bitte erneut versuchen.',
+        naoEncontrada: 'Ort nicht gefunden. Bitte Stadt hinzufügen.',
         erroRede: 'Fehler beim Abrufen der Daten.',
         erroGpsSemSuporte: 'Ihr Browser unterstützt keine Standortbestimmung.',
         erroGpsPermissao: 'Standortzugriff verweigert oder nicht verfügbar.',
@@ -434,9 +443,47 @@
       return traducoes[seletorIdioma.value] || traducoes['pt-BR'];
     }
 
-    function atualizarMapa(lat, lon) {
+    function formatarEndereco(address, fallbackName = '') {
+      if (!address) return { titulo: fallbackName, subtitulo: '' };
+
+      const rua = address.road || address.pedestrian || address.footway || address.square || '';
+      const numero = address.house_number ? `, ${address.house_number}` : '';
+      const bairro = address.suburb || address.neighbourhood || address.quarter || address.city_district || '';
+      const cidade = address.city || address.town || address.village || address.municipality || '';
+      const estado = address.state || '';
+      const pais = address.country || '';
+
+      let titulo = '';
+      if (rua) {
+        titulo = `${rua}${numero}${bairro ? ` - ${bairro}` : ''}`;
+      } else if (bairro) {
+        titulo = `${bairro}${cidade ? ` - ${cidade}` : ''}`;
+      } else if (cidade) {
+        titulo = `${cidade}${estado ? `, ${estado}` : ''}`;
+      } else {
+        titulo = fallbackName;
+      }
+
+      const partesSub = [];
+      if (rua && cidade) partesSub.push(cidade);
+      if (estado && !titulo.includes(estado)) partesSub.push(estado);
+      if (pais) partesSub.push(pais);
+
+      return {
+        titulo,
+        subtitulo: partesSub.join(' • ')
+      };
+    }
+
+    function calcularNivelZoom(address) {
+      if (!address) return 0.03;
+      if (address.road || address.pedestrian || address.house_number) return 0.004;
+      if (address.suburb || address.neighbourhood || address.quarter) return 0.012;
+      return 0.045;
+    }
+
+    function atualizarMapa(lat, lon, delta = 0.015) {
       if (!mapaEl) return;
-      const delta = 0.05;
       const bbox = `${lon - delta},${lat - delta},${lon + delta},${lat + delta}`;
       mapaEl.src = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lon}`;
     }
@@ -454,31 +501,31 @@
       labelVentoEl.textContent = t.vento;
 
       if (estadoAtual) {
-        if (estadoAtual.tipo === 'cidade') {
-          buscarClimaPorCidade(estadoAtual.valor);
+        if (estadoAtual.tipo === 'busca') {
+          buscarClimaPorEndereco(estadoAtual.valor);
         } else if (estadoAtual.tipo === 'coords') {
           buscarClimaPorCoordenadas(estadoAtual.lat, estadoAtual.lon);
         }
       }
     }
 
-    async function buscarClimaPorCoordenadas(latitude, longitude, nomeExibicao = null) {
+    async function buscarClimaPorCoordenadas(latitude, longitude, infoLocal = null, zoomDelta = 0.01) {
       const t = idiomaAtual();
       mensagem.textContent = t.buscando;
 
       try {
-        let tituloLocal = nomeExibicao;
+        let localExibicao = infoLocal;
+        let deltaMapa = zoomDelta;
 
-        if (!tituloLocal) {
+        if (!localExibicao) {
           try {
-            const revUrl = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=${t.apiLang}`;
+            const revUrl = `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json&addressdetails=1&accept-language=${t.apiLang}`;
             const revRes = await fetch(revUrl);
             const revData = await revRes.json();
-            const cidade = revData.city || revData.locality || revData.principalSubdivision;
-            const pais = revData.countryName;
-            tituloLocal = cidade ? `${cidade}${pais ? ` - ${pais}` : ''}` : t.suaLocalizacao;
+            localExibicao = formatarEndereco(revData.address, t.suaLocalizacao);
+            deltaMapa = calcularNivelZoom(revData.address);
           } catch {
-            tituloLocal = t.suaLocalizacao;
+            localExibicao = { titulo: t.suaLocalizacao, subtitulo: '' };
           }
         }
 
@@ -490,7 +537,8 @@
         const atual = climaData.current;
 
         mensagem.textContent = '';
-        nomeCidadeEl.textContent = tituloLocal;
+        nomeCidadeEl.textContent = localExibicao.titulo;
+        sublocalEl.textContent = localExibicao.subtitulo;
         tempValorEl.textContent = Math.round(atual.temperature_2m);
         sensacaoValorEl.textContent = Math.round(atual.apparent_temperature);
         umidadeValorEl.textContent = atual.relative_humidity_2m;
@@ -498,7 +546,7 @@
         condicaoEl.textContent = t.climas[atual.weather_code] || t.climas.default;
 
         resultado.classList.remove('oculto');
-        atualizarMapa(latitude, longitude);
+        atualizarMapa(latitude, longitude, deltaMapa);
       } catch (erro) {
         resultado.classList.add('oculto');
         mensagem.textContent = t.erroRede;
@@ -506,28 +554,31 @@
       }
     }
 
-    async function buscarClimaPorCidade(cidade) {
+    async function buscarClimaPorEndereco(consulta) {
       const t = idiomaAtual();
       mensagem.textContent = t.buscando;
 
       try {
-        const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cidade)}&count=1&language=${t.apiLang}&format=json`;
+        const geoUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(consulta)}&format=json&addressdetails=1&limit=1&accept-language=${t.apiLang}`;
         const geoRes = await fetch(geoUrl);
-        if (!geoRes.ok) throw new Error('Erro API cidade');
+        if (!geoRes.ok) throw new Error('Erro API endereço');
 
         const geoData = await geoRes.json();
 
-        if (!geoData.results || geoData.results.length === 0) {
+        if (!geoData || geoData.length === 0) {
           resultado.classList.add('oculto');
           mensagem.textContent = t.naoEncontrada;
           return;
         }
 
-        const { latitude, longitude, name, admin1, country } = geoData.results[0];
-        const nomeCompleto = `${name}${admin1 ? `, ${admin1}` : ''} - ${country}`;
+        const lugar = geoData[0];
+        const latitude = parseFloat(lugar.lat);
+        const longitude = parseFloat(lugar.lon);
+        const infoLocal = formatarEndereco(lugar.address, lugar.name || consulta);
+        const zoomDelta = calcularNivelZoom(lugar.address);
 
-        estadoAtual = { tipo: 'cidade', valor: cidade };
-        await buscarClimaPorCoordenadas(latitude, longitude, nomeCompleto);
+        estadoAtual = { tipo: 'busca', valor: consulta };
+        await buscarClimaPorCoordenadas(latitude, longitude, infoLocal, zoomDelta);
       } catch (erro) {
         resultado.classList.add('oculto');
         mensagem.textContent = t.erroRede;
@@ -537,9 +588,9 @@
 
     form.addEventListener('submit', (evento) => {
       evento.preventDefault();
-      const cidade = inputCidade.value.trim();
-      if (cidade) {
-        buscarClimaPorCidade(cidade);
+      const consulta = inputCidade.value.trim();
+      if (consulta) {
+        buscarClimaPorEndereco(consulta);
       }
     });
 
@@ -561,7 +612,8 @@
         () => {
           resultado.classList.add('oculto');
           mensagem.textContent = t.erroGpsPermissao;
-        }
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
       );
     });
 
