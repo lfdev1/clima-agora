@@ -104,7 +104,6 @@
       font-weight: bold;
     }
 
-    /* Exibe as barras laterais em telas de computador */
     @media (min-width: 900px) {
       .ad-sidebar {
         display: flex;
@@ -837,6 +836,14 @@
     });
 
     seletorIdioma.addEventListener('change', atualizarInterfaceIdioma);
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(() => console.log('Service Worker registado com sucesso'))
+          .catch((err) => console.error('Erro ao registar Service Worker:', err));
+      });
+    }
   </script>
 </body>
 </html>
